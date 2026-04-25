@@ -10,37 +10,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.posepal.ui.theme.*
 
 /**
- * 3-screen onboarding flow shown on first launch.
+ * 2-screen onboarding flow shown on first launch.
  *
  * Screen 1 — Welcome: what PosePal does
- * Screen 2 — API key: optional Claude key entry, skip = demo mode
- * Screen 3 — Permissions: plain-English explanation before the OS dialog
- *
- * [onComplete] is called with the entered API key (may be empty string for demo mode).
+ * Screen 2 — Permissions: plain-English explanation before the OS dialog
  */
 @Composable
-fun OnboardingScreen(onComplete: (apiKey: String) -> Unit) {
+fun OnboardingScreen(onComplete: () -> Unit) {
     var page by remember { mutableStateOf(0) }
-    var apiKey by remember { mutableStateOf("") }
 
     Box(
         modifier = Modifier
@@ -58,13 +47,7 @@ fun OnboardingScreen(onComplete: (apiKey: String) -> Unit) {
         ) { targetPage ->
             when (targetPage) {
                 0 -> WelcomePage(onNext = { page = 1 })
-                1 -> ApiKeyPage(
-                    apiKey       = apiKey,
-                    onApiKeyChange = { apiKey = it },
-                    onNext       = { page = 2 },
-                    onSkip       = { page = 2 }
-                )
-                2 -> PermissionsPage(onComplete = { onComplete(apiKey) })
+                1 -> PermissionsPage(onComplete = onComplete)
             }
         }
 
@@ -76,7 +59,7 @@ fun OnboardingScreen(onComplete: (apiKey: String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            repeat(3) { index ->
+            repeat(2) { index ->
                 val isActive = index == page
                 Box(
                     modifier = Modifier
@@ -116,7 +99,7 @@ private fun WelcomePage(onNext: () -> Unit) {
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "Your AI hype friend for better photos.\nNo more defaulting to the peace sign.",
+            text = "Your hype friend for better photos.\nNo more defaulting to the peace sign.",
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
             textAlign = TextAlign.Center
@@ -132,9 +115,9 @@ private fun WelcomePage(onNext: () -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            FeatureRow(icon = "🦴", text = "Live pose overlay directly on your viewfinder")
+            FeatureRow(icon = "👤", text = "Step into a live pose outline on your viewfinder")
             FeatureRow(icon = "🎯", text = "Real-time alignment guide — green means go")
-            FeatureRow(icon = "🤩", text = "AI hype friend keeps you loose and laughing")
+            FeatureRow(icon = "🤩", text = "On-device hype keeps you loose and laughing")
         }
 
         Spacer(modifier = Modifier.height(40.dp))
@@ -156,122 +139,7 @@ private fun FeatureRow(icon: String, text: String) {
     }
 }
 
-// ── Page 2 — API Key ─────────────────────────────────────────────────────────
-
-@Composable
-private fun ApiKeyPage(
-    apiKey: String,
-    onApiKeyChange: (String) -> Unit,
-    onNext: () -> Unit,
-    onSkip: () -> Unit
-) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    var showKey by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 36.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(text = "🤖", fontSize = 64.sp)
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        Text(
-            text = "Add your Claude API key",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text(
-            text = "Powers the live encouragement engine.\nGet a free key at console.anthropic.com",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        OutlinedTextField(
-            value = apiKey,
-            onValueChange = onApiKeyChange,
-            label = { Text("Claude API key", color = TextSecondary) },
-            placeholder = { Text("sk-ant-...", color = TextHint) },
-            visualTransformation = if (showKey) VisualTransformation.None
-                                   else PasswordVisualTransformation(),
-            trailingIcon = {
-                TextButton(onClick = { showKey = !showKey }) {
-                    Text(
-                        text = if (showKey) "Hide" else "Show",
-                        color = AccentGold,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = {
-                keyboard?.hide()
-                if (apiKey.isNotBlank()) onNext()
-            }),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor   = AccentGold,
-                unfocusedBorderColor = TextSecondary.copy(alpha = 0.25f),
-                focusedTextColor     = TextPrimary,
-                unfocusedTextColor   = TextPrimary,
-                cursorColor          = AccentGold,
-                focusedContainerColor   = SurfaceDark,
-                unfocusedContainerColor = SurfaceDark,
-            ),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "🔒  Stored only on this device. Never backed up or logged.",
-            style = MaterialTheme.typography.labelSmall,
-            color = TextSecondary.copy(alpha = 0.6f),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        PosePalButton(
-            text = "Continue  →",
-            onClick = onNext,
-            enabled = apiKey.isNotBlank()
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        TextButton(onClick = onSkip) {
-            Text(
-                text = "Skip — use demo mode instead",
-                color = TextSecondary,
-                fontSize = 14.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Demo mode uses a built-in bank of 40+ encouragement lines.\nYou get the full pose detection experience either way.",
-            style = MaterialTheme.typography.labelSmall,
-            color = TextHint,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-// ── Page 3 — Permissions ─────────────────────────────────────────────────────
+// ── Page 2 — Permissions ─────────────────────────────────────────────────────
 
 @Composable
 private fun PermissionsPage(onComplete: () -> Unit) {
@@ -296,7 +164,7 @@ private fun PermissionsPage(onComplete: () -> Unit) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "No surprises.",
+            text = "No surprises. Everything runs on this device.",
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary,
             textAlign = TextAlign.Center
@@ -309,12 +177,6 @@ private fun PermissionsPage(onComplete: () -> Unit) {
                 icon        = "📷",
                 title       = "Camera",
                 description = "For the live viewfinder and pose detection. Required.",
-                optional    = false
-            )
-            PermissionCard(
-                icon        = "🌐",
-                title       = "Internet",
-                description = "Used only to send a small JSON context to Claude for encouragement text. No images. No personal data.",
                 optional    = false
             )
             PermissionCard(

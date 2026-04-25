@@ -49,7 +49,6 @@ fun PosePalApp(prefs: PreferencesRepository) {
 
     // Null while DataStore is loading — avoids flashing the wrong screen
     val onboardingDone by prefs.isOnboardingDone.collectAsStateWithLifecycle(initialValue = null)
-    val apiKey         by prefs.apiKey.collectAsStateWithLifecycle(initialValue = "")
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -67,9 +66,8 @@ fun PosePalApp(prefs: PreferencesRepository) {
 
             // ── First launch: show onboarding ─────────────────────────────────
             false -> {
-                OnboardingScreen { enteredApiKey ->
+                OnboardingScreen {
                     scope.launch {
-                        prefs.setApiKey(enteredApiKey)
                         prefs.setOnboardingDone(true)
                     }
                     // Request camera permission at end of onboarding
@@ -83,7 +81,7 @@ fun PosePalApp(prefs: PreferencesRepository) {
                 LaunchedEffect(Unit) {
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
-                CameraScreen(apiKey = apiKey)
+                CameraScreen()
             }
         }
     }

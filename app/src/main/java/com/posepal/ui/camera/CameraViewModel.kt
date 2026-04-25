@@ -26,13 +26,12 @@ import kotlinx.coroutines.launch
  *   - [SceneLabeler]           (ML Kit scene classification)
  *   - [PoseRecommender]        (scene → template selection)
  *   - [AlignmentScorer]        (score current vs target)
- *   - [EncouragementEngine]    (timing + Claude API + offline bank)
+ *   - [EncouragementEngine]    (timing + on-device line generation)
  *
  * Exposes [UiState] as a single StateFlow for the composable to collect.
  */
 class CameraViewModel(
-    context: Context,
-    apiKey: String
+    context: Context
 ) : ViewModel() {
 
     data class UiState(
@@ -55,10 +54,7 @@ class CameraViewModel(
     private val poseRecommender  = PoseRecommender(poseLibrary)
     private val prefsRepository  = PreferencesRepository(context)
 
-    private val encouragementEngine = EncouragementEngine(
-        apiKey = apiKey,
-        scope  = viewModelScope
-    )
+    private val encouragementEngine = EncouragementEngine(scope = viewModelScope)
 
     // One-shot event: tells the Screen to invoke CameraManager.takePicture()
     private val _captureChannel = Channel<Unit>(Channel.CONFLATED)
@@ -82,7 +78,8 @@ class CameraViewModel(
                     encouragementEngine.onAlignmentUpdate(
                         score        = alignment.score,
                         poseName     = target.name,
-                        weakestJoint = alignment.weakestJoint
+                        weakestJoint = alignment.weakestJoint,
+                        nudgeHints   = target.nudgeHints
                     )
                 }
             }
@@ -188,11 +185,10 @@ class CameraViewModel(
     // ── Factory ───────────────────────────────────────────────────────────────
 
     class Factory(
-        private val context: Context,
-        private val apiKey: String
+        private val context: Context
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CameraViewModel(context.applicationContext, apiKey) as T
+            CameraViewModel(context.applicationContext) as T
     }
 }

@@ -8,10 +8,10 @@ Inspired by the AI Pose Recommendation feature introduced in the Huawei Pura 90 
 
 ## What it does
 
-- **Live pose overlay** — a ghost skeleton appears on your viewfinder showing a recommended pose for the scene
-- **Real-time alignment** — your joints colour green as you match the target (yellow = close, red = off)
-- **AI encouragement** — short, punchy lines delivered at the right moment to stop you overthinking it
-- **Works on any Android phone** — no special hardware required, fully on-device pose detection
+- **Step-into-outline guidance** — a translucent body silhouette appears on the viewfinder for the recommended pose; you align yourself to fill it (inspired by HUAWEI Pura 90's AI Posture Recommendation)
+- **Real-time alignment feedback** — the outline shifts colour as you align: white → amber → green pulse when locked
+- **On-device encouragement** — short, joint-specific guidance ("Drop your right shoulder slightly") and hype lines, generated entirely locally
+- **Fully offline** — no network calls, no API keys, no accounts. Pose detection and encouragement both run on-device
 
 ---
 
@@ -41,21 +41,6 @@ That's it. No config files, no secrets, no build variants to set up.
 
 ---
 
-## Optional: Enable live AI encouragement
-
-PosePal ships with a built-in bank of 40+ encouragement lines that work completely offline.
-
-If you want **dynamic, context-aware encouragement** powered by Claude:
-
-1. Go to [console.anthropic.com](https://console.anthropic.com) and create a free account
-2. Generate an API key
-3. On first launch, paste it into the API key screen
-4. Or later: Settings → Claude API Key
-
-Your key is stored **only on your device** using Android DataStore. It is never synced, backed up, or sent anywhere except directly to the Anthropic API when generating encouragement text.
-
----
-
 ## Optional: Save photos to your camera roll
 
 Camera roll access is **opt-in only**. PosePal will never ask for it until you explicitly tap the save button. When you do, Android's standard permission dialog will appear. You can decline and the rest of the app continues working normally.
@@ -67,27 +52,18 @@ Camera roll access is **opt-in only**. PosePal will never ask for it until you e
 | Permission | Required? | Why |
 |---|---|---|
 | `CAMERA` | ✅ Yes | Live viewfinder and on-device pose detection |
-| `INTERNET` | ✅ Yes | Sends a small JSON context to Claude API for encouragement text |
 | `WRITE_EXTERNAL_STORAGE` | ☑️ Opt-in | Only requested if you choose to save a photo. Never accessed otherwise. Android 10+ uses scoped storage — this permission is only needed on Android 9 and below. |
 
 ---
 
 ## Privacy
 
-PosePal is designed with a clear boundary between what stays on your device and what doesn't.
+**Nothing leaves your device.** PosePal does not declare the `INTERNET` permission and makes no network calls — pose detection, alignment scoring, and encouragement messages all run locally:
 
-**What never leaves your device:**
-- Camera frames and video
-- Pose landmark data
-- Photos you take
-- Any personally identifying information
-
-**What is sent to the Anthropic API:**
-- A small JSON object containing: the current pose name, your alignment score (a number), the scene type (e.g. "selfie", "outdoor portrait"), and how many attempts you've made
-- Example: `{"trigger":"nudge","pose":"Relaxed Portrait","score":0.62,"attempts":2}`
-- No images. No names. No location. Nothing personal.
-
-If you're running in demo mode (no API key), nothing is sent anywhere. The app is fully local.
+- Camera frames stay in the camera pipeline
+- Pose landmarks live in memory and are discarded each frame
+- Photos you take are written only to your camera roll, only if you opt in
+- No accounts, no analytics, no telemetry
 
 ---
 
@@ -96,13 +72,13 @@ If you're running in demo mode (no API key), nothing is sent anywhere. The app i
 ```
 posepal/
 ├── camera/             CameraX lifecycle wrapper
-├── pose/               MediaPipe Pose Landmarker + overlay Canvas
+├── pose/               MediaPipe Pose Landmarker + silhouette outline Canvas
 ├── recommendation/     Pose template library + scene classifier + matching
-├── encouragement/      Claude API client + offline fallback bank
+├── encouragement/      Trigger logic + on-device line bank (joint-aware nudges)
 ├── data/               DataStore preferences repository
 ├── ui/
 │   ├── camera/         Main camera screen
-│   ├── onboarding/     3-screen first-launch flow
+│   ├── onboarding/     2-screen first-launch flow
 │   └── theme/          Colors, typography, dark theme
 └── assets/poses/       JSON pose template definitions
 ```
@@ -110,10 +86,8 @@ posepal/
 **Key technology choices:**
 - **CameraX** — lifecycle-aware camera, consistent across devices
 - **MediaPipe Pose Landmarker** — 33 body landmarks, on-device, ~30fps
-- **ML Kit Image Labeling** — scene classification (indoor/outdoor/etc.)
 - **Jetpack Compose** — all UI
-- **DataStore** — preferences and API key storage
-- **Retrofit + OkHttp** — Claude API calls (encouragement only)
+- **DataStore** — local preferences storage
 
 ---
 
@@ -122,7 +96,7 @@ posepal/
 Contributions are very welcome. A few areas where help would be great:
 
 - **More pose templates** — the JSON schema is in `assets/poses/`. Adding poses for specific scenarios (group shots, action poses, formal portraits) is the highest-leverage contribution
-- **Encouragement copy** — the offline bank lives in `encouragement/OfflineLines.kt`. More lines = better variety
+- **Encouragement copy** — the local bank lives in `encouragement/LocalEncouragementBank.kt`. More lines = better variety
 - **Tablet layout** — the UI is currently phone-first
 - **Accessibility** — TalkBack support for the pose overlay
 

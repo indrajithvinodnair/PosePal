@@ -26,19 +26,17 @@ data class EncouragementContext(
  * Handles:
  *   - Debouncing (NUDGE calls max every 4s)
  *   - Hesitation detection (no progress for 8s)
- *   - API calls with offline fallback
+ *   - On-device line generation via [LocalEncouragementBank], using the
+ *     active template's per-joint nudge hints when available
  *   - State exposure via [currentLine] StateFlow
  *
  * Usage:
- *   engine.onAlignmentUpdate(score, poseName, weakestJoint)
+ *   engine.onAlignmentUpdate(score, poseName, weakestJoint, nudgeHints)
  *   // Observe engine.currentLine in Compose
  */
 class EncouragementEngine(
-    apiKey: String,
     private val scope: CoroutineScope
 ) {
-    private val claudeClient = ClaudeEncouragementClient(apiKey)
-
     private val _currentLine = MutableStateFlow<String?>(null)
     val currentLine: StateFlow<String?> = _currentLine
 
@@ -49,6 +47,9 @@ class EncouragementEngine(
     private var stuckBaselineScore = 0f
     private var attemptCount       = 0
     private var lastLockedPose     = ""
+
+    // Per-joint hints from the currently active pose template
+    private var activeNudgeHints: Map<String, String> = emptyMap()
 
     private val nudgeDebounceMs   = 4_000L
     private val hesitationTrigMs  = 8_000L
@@ -61,12 +62,17 @@ class EncouragementEngine(
     /**
      * Call this every time a new alignment score arrives from [AlignmentScorer].
      * The engine decides whether to generate a new line based on timing and state.
+     *
+     * [nudgeHints] is the active template's per-joint hint map, keyed by
+     * UPPER_SNAKE_CASE joint name (e.g. "RIGHT_SHOULDER").
      */
     fun onAlignmentUpdate(
         score: Float,
         poseName: String,
-        weakestJoint: String?
+        weakestJoint: String?,
+        nudgeHints: Map<String, String>
     ) {
+        activeNudgeHints = nudgeHints
         val now = System.currentTimeMillis()
 
         // ── LOCKED ────────────────────────────────────────────────────────────
@@ -110,7 +116,8 @@ class EncouragementEngine(
             fire(EncouragementContext(
                 trigger        = EncouragementTrigger.ALMOST,
                 poseName       = poseName,
-                alignmentScore = score
+                alignmentScore = score,
+                weakestJoint   = weakestJoint
             ))
             return
         }
@@ -169,17 +176,6 @@ class EncouragementEngine(
         }
     }
 
-    private suspend fun generateLine(context: EncouragementContext): String {
-        // Try Claude API first, fall back to offline bank
-        val claudeLine = claudeClient.generate(context)
-        if (!claudeLine.isNullOrBlank()) return claudeLine
-
-        return when (context.trigger) {
-            EncouragementTrigger.OPENING     -> OfflineEncouragementBank.random(OfflineEncouragementBank.OPENING)
-            EncouragementTrigger.NUDGE       -> OfflineEncouragementBank.random(OfflineEncouragementBank.NUDGE)
-            EncouragementTrigger.ALMOST      -> OfflineEncouragementBank.random(OfflineEncouragementBank.ALMOST)
-            EncouragementTrigger.LOCKED      -> OfflineEncouragementBank.random(OfflineEncouragementBank.LOCKED)
-            EncouragementTrigger.HESITATION  -> OfflineEncouragementBank.random(OfflineEncouragementBank.HESITATION)
-        }
-    }
+    private fun generateLine(context: EncouragementContext): String =
+        LocalEncouragementBank.line(context, activeNudgeHints)
 }

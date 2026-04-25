@@ -66,8 +66,8 @@ object AlignmentScorer {
 
         // Identify the worst-performing joint for targeted nudge hints
         val jointNames = listOf(
-            "leftShoulder", "rightShoulder", "leftElbow", "rightElbow",
-            "leftWrist", "rightWrist", "leftHip", "rightHip"
+            "LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_ELBOW", "RIGHT_ELBOW",
+            "LEFT_WRIST", "RIGHT_WRIST", "LEFT_HIP", "RIGHT_HIP"
         )
         val weakestJoint = diffs.zip(jointNames).maxByOrNull { it.first }
             ?.takeIf { it.first > 0.3f }?.second

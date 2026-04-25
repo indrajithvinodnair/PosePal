@@ -5,17 +5,14 @@
         PERMISSIONS PHILOSOPHY
         ══════════════════════
         CAMERA        — required, asked on first launch via onboarding
-        INTERNET      — required, used only to call the Claude API for encouragement text
         WRITE_EXTERNAL_STORAGE — OPT-IN ONLY, requested only if the user chooses to save
                                   a photo. Never accessed otherwise. Not requested on launch.
 
-        Nothing that goes to the network: camera frames, pose data, photos, or personal info.
-        Only a small JSON context object (alignment score, pose name, scene type) is sent
-        to the Anthropic API. See README.md for full privacy details.
+        Nothing leaves this device. Pose detection and encouragement run entirely
+        on-device — no network calls, no cloud APIs.
     -->
 
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Storage permission is opt-in, requested only when user explicitly saves a photo.
          maxSdkVersion=28 because Android 10+ uses scoped storage instead. -->

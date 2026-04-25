@@ -18,8 +18,7 @@ val TextPrimary     = Color(0xFFFFFFFF)
 val TextSecondary   = Color(0xFF8E8E93)
 val TextHint        = Color(0xFF48484A)
 
-// ── Overlay (Phase B — skeleton drawing) ─────────────────────────────────────
-val SkeletonGhost   = Color(0xCCFFFFFF)   // target pose outline
-val SkeletonLive    = Color(0xFF06D6A0)   // user's current joints when aligned
-val SkeletonWarn    = Color(0xFFFFA62B)   // joints mid-alignment
-val SkeletonOff     = Color(0xFFEF476F)   // joints far from target
+// ── Overlay (silhouette outline) ─────────────────────────────────────────────
+val OutlineIdle     = Color(0xFFFFFFFF)   // white — neutral guide
+val OutlineClose    = Color(0xFFFFC857)   // soft amber — getting close
+val OutlineLocked   = Color(0xFF06D6A0)   // green — pose matched

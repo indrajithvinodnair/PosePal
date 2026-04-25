@@ -18,10 +18,9 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 
-# Keep the private inner model classes used for API JSON and pose template JSON.
-# Without this, R8 strips them entirely because no public code references them
-# by name — they are only accessed via Gson reflection.
--keep class com.posepal.encouragement.ClaudeEncouragementClient$** { *; }
+# Keep the private inner model classes used for pose template JSON. Without this,
+# R8 strips them because no public code references them by name — they're only
+# accessed via Gson reflection.
 -keep class com.posepal.recommendation.PoseLibrary$** { *; }
 
 # ── MediaPipe ─────────────────────────────────────────────────────────────────
@@ -30,17 +29,6 @@
 # at runtime (no crash, just no results).
 -keep class com.google.mediapipe.** { *; }
 -dontwarn com.google.mediapipe.**
-
-# ── Retrofit ──────────────────────────────────────────────────────────────────
-# Retrofit ≥ 2.6 ships its own consumer ProGuard rules inside the AAR, so these
-# are a belt-and-suspenders backup for edge cases.
--keep,allowobfuscation,allowshrinking class retrofit2.Response
--dontwarn retrofit2.**
-
-# ── OkHttp + Okio ─────────────────────────────────────────────────────────────
-# OkHttp ≥ 4.x ships consumer rules; suppress residual warnings here.
--dontwarn okhttp3.**
--dontwarn okio.**
 
 # ── Kotlin coroutines ─────────────────────────────────────────────────────────
 -keep class kotlin.coroutines.Continuation

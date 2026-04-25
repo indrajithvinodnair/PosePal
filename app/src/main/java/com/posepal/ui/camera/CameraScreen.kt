@@ -30,19 +30,17 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.posepal.camera.CameraManager
-import com.posepal.pose.PoseOverlayCanvas
+import com.posepal.pose.PoseSilhouetteCanvas
 import com.posepal.ui.theme.*
 
 /**
  * Main camera screen — full-screen viewfinder with all pose guidance UI layered on top.
- *
- * @param apiKey The Claude API key from DataStore. Empty string = demo / offline mode.
  */
 @Composable
-fun CameraScreen(apiKey: String) {
+fun CameraScreen() {
     val context        = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val vm: CameraViewModel = viewModel(factory = CameraViewModel.Factory(context, apiKey))
+    val vm: CameraViewModel = viewModel(factory = CameraViewModel.Factory(context))
     val uiState by vm.uiState.collectAsStateWithLifecycle()
 
     val cameraManager = remember { CameraManager(context) }
@@ -95,10 +93,9 @@ fun CameraScreen(apiKey: String) {
             modifier = Modifier.fillMaxSize()
         )
 
-        // ── Pose skeleton overlay ─────────────────────────────────────────────
-        PoseOverlayCanvas(
+        // ── Pose silhouette outline (target pose only — user steps into it) ──
+        PoseSilhouetteCanvas(
             targetPose      = uiState.targetTemplate,
-            currentPose     = uiState.currentPose,
             alignmentResult = uiState.alignmentResult,
             isActive        = uiState.aiPoseActive,
             modifier        = Modifier.fillMaxSize()
@@ -125,12 +122,13 @@ fun CameraScreen(apiKey: String) {
             )
         }
 
-        // ── Encouragement toast ───────────────────────────────────────────────
+        // ── Encouragement toast (top, below the score bar — keeps the silhouette unobscured) ──
         EncouragementToast(
             message  = uiState.encouragementLine,
             modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 32.dp)
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 100.dp, start = 32.dp, end = 32.dp)
         )
 
         // ── Bottom controls ───────────────────────────────────────────────────
