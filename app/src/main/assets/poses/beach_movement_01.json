@@ -1,0 +1,27 @@
+{
+  "id": "beach_movement_01",
+  "name": "On the Move",
+  "sceneTags": ["beach", "outdoor", "action"],
+  "camera": "rear",
+  "difficulty": "expressive",
+  "landmarks": {
+    "NOSE":           { "x": 0.48, "y": 0.18 },
+    "LEFT_SHOULDER":  { "x": 0.34, "y": 0.36 },
+    "RIGHT_SHOULDER": { "x": 0.60, "y": 0.34 },
+    "LEFT_ELBOW":     { "x": 0.22, "y": 0.46 },
+    "RIGHT_ELBOW":    { "x": 0.72, "y": 0.52 },
+    "LEFT_WRIST":     { "x": 0.14, "y": 0.38 },
+    "RIGHT_WRIST":    { "x": 0.80, "y": 0.64 },
+    "LEFT_HIP":       { "x": 0.38, "y": 0.64 },
+    "RIGHT_HIP":      { "x": 0.58, "y": 0.62 },
+    "LEFT_KNEE":      { "x": 0.32, "y": 0.80 },
+    "RIGHT_KNEE":     { "x": 0.62, "y": 0.78 },
+    "LEFT_ANKLE":     { "x": 0.28, "y": 0.94 },
+    "RIGHT_ANKLE":    { "x": 0.66, "y": 0.92 }
+  },
+  "nudgeHints": {
+    "LEFT_ELBOW":  "Swing your left arm up and back",
+    "RIGHT_WRIST": "Let your right hand drop naturally",
+    "LEFT_KNEE":   "Step forward with your left foot"
+  }
+}

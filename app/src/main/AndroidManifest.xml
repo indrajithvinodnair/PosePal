@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        PERMISSIONS PHILOSOPHY
+        ══════════════════════
+        CAMERA        — required, asked on first launch via onboarding
+        INTERNET      — required, used only to call the Claude API for encouragement text
+        WRITE_EXTERNAL_STORAGE — OPT-IN ONLY, requested only if the user chooses to save
+                                  a photo. Never accessed otherwise. Not requested on launch.
+
+        Nothing that goes to the network: camera frames, pose data, photos, or personal info.
+        Only a small JSON context object (alignment score, pose name, scene type) is sent
+        to the Anthropic API. See README.md for full privacy details.
+    -->
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Storage permission is opt-in, requested only when user explicitly saves a photo.
+         maxSdkVersion=28 because Android 10+ uses scoped storage instead. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!-- Declare that we use a camera but don't require it for install
+         (allows sideloading on devices without a front camera) -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
+
+    <application
+        android:name=".PosePalApplication"
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.PosePal"
+        android:supportsRtl="true"
+        android:hardwareAccelerated="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>

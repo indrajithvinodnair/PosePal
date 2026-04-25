@@ -1,0 +1,6 @@
+/local.properties
+
+# Project exclude paths
+/.gradle/
+/app/build/
+/build/

@@ -1,0 +1,23 @@
+{
+  "id": "selfie_relaxed_01",
+  "name": "Easy Selfie",
+  "sceneTags": ["selfie", "indoor", "portrait"],
+  "camera": "front",
+  "difficulty": "easy",
+  "landmarks": {
+    "NOSE":           { "x": 0.50, "y": 0.22 },
+    "LEFT_SHOULDER":  { "x": 0.38, "y": 0.42 },
+    "RIGHT_SHOULDER": { "x": 0.62, "y": 0.42 },
+    "LEFT_ELBOW":     { "x": 0.30, "y": 0.60 },
+    "RIGHT_ELBOW":    { "x": 0.70, "y": 0.60 },
+    "LEFT_WRIST":     { "x": 0.26, "y": 0.76 },
+    "RIGHT_WRIST":    { "x": 0.74, "y": 0.76 },
+    "LEFT_HIP":       { "x": 0.42, "y": 0.72 },
+    "RIGHT_HIP":      { "x": 0.58, "y": 0.72 }
+  },
+  "nudgeHints": {
+    "LEFT_SHOULDER":  "Relax your left shoulder down",
+    "RIGHT_SHOULDER": "Relax your right shoulder down",
+    "NOSE":           "Tilt your chin slightly forward"
+  }
+}

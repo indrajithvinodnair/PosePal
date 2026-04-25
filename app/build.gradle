@@ -1,0 +1,101 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.posepal'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.posepal"
+        minSdk 24          // Android 7.0 — covers ~97% of active devices
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.5.8'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    // ── Compose ──────────────────────────────────────────────────────────────
+    def composeBom = platform('androidx.compose:compose-bom:2024.02.00')
+    implementation composeBom
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.8.2'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
+    // ── CameraX ──────────────────────────────────────────────────────────────
+    def camerax = '1.3.1'
+    implementation "androidx.camera:camera-core:$camerax"
+    implementation "androidx.camera:camera-camera2:$camerax"
+    implementation "androidx.camera:camera-lifecycle:$camerax"
+    implementation "androidx.camera:camera-view:$camerax"
+    // camera-analysis will be used in Phase B for MediaPipe frame feed
+    implementation "androidx.camera:camera-video:$camerax"
+
+    // ── DataStore ────────────────────────────────────────────────────────────
+    implementation 'androidx.datastore:datastore-preferences:1.0.0'
+
+    // ── Lifecycle ────────────────────────────────────────────────────────────
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
+
+    // ── Coroutines ───────────────────────────────────────────────────────────
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // ── Core ─────────────────────────────────────────────────────────────────
+    implementation 'androidx.core:core-ktx:1.12.0'
+
+    // ── Networking (used in Phase D for Claude API) ───────────────────────────
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // ── JSON ─────────────────────────────────────────────────────────────────
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // ── MediaPipe (Phase B) ───────────────────────────────────────────────────
+    // On-device pose landmark detection — 33 body points at ~30fps
+    implementation 'com.google.mediapipe:tasks-vision:0.10.14'
+
+    // ── ML Kit Scene / Image Labeling (Phase C) ───────────────────────────────
+    // Note: image-labeling conflicts with MediaPipe's transitive ML Kit dep — SceneLabeler
+    // uses a lightweight stub until the version conflict is resolved (see TODO.md)
+
+    // ── Test ─────────────────────────────────────────────────────────────────
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test:rules:1.5.0'
+    androidTestImplementation composeBom
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+}

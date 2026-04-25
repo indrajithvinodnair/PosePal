@@ -1,0 +1,23 @@
+{
+  "id": "arms_crossed_power_01",
+  "name": "Power Pose",
+  "sceneTags": ["portrait", "urban", "formal", "outdoor"],
+  "camera": "both",
+  "difficulty": "medium",
+  "landmarks": {
+    "NOSE":           { "x": 0.50, "y": 0.17 },
+    "LEFT_SHOULDER":  { "x": 0.36, "y": 0.36 },
+    "RIGHT_SHOULDER": { "x": 0.64, "y": 0.36 },
+    "LEFT_ELBOW":     { "x": 0.52, "y": 0.50 },
+    "RIGHT_ELBOW":    { "x": 0.48, "y": 0.50 },
+    "LEFT_WRIST":     { "x": 0.60, "y": 0.44 },
+    "RIGHT_WRIST":    { "x": 0.40, "y": 0.44 },
+    "LEFT_HIP":       { "x": 0.41, "y": 0.68 },
+    "RIGHT_HIP":      { "x": 0.59, "y": 0.68 }
+  },
+  "nudgeHints": {
+    "LEFT_ELBOW":     "Cross your left arm over your right",
+    "RIGHT_ELBOW":    "Tuck your right arm underneath",
+    "LEFT_SHOULDER":  "Keep your shoulders level"
+  }
+}

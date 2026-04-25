@@ -1,0 +1,25 @@
+{
+  "id": "casual_lean_01",
+  "name": "Casual Lean",
+  "sceneTags": ["outdoor", "urban", "indoor", "portrait"],
+  "camera": "both",
+  "difficulty": "easy",
+  "landmarks": {
+    "NOSE":           { "x": 0.46, "y": 0.19 },
+    "LEFT_SHOULDER":  { "x": 0.34, "y": 0.38 },
+    "RIGHT_SHOULDER": { "x": 0.60, "y": 0.36 },
+    "LEFT_ELBOW":     { "x": 0.26, "y": 0.54 },
+    "RIGHT_ELBOW":    { "x": 0.64, "y": 0.50 },
+    "LEFT_WRIST":     { "x": 0.22, "y": 0.68 },
+    "RIGHT_WRIST":    { "x": 0.70, "y": 0.62 },
+    "LEFT_HIP":       { "x": 0.38, "y": 0.66 },
+    "RIGHT_HIP":      { "x": 0.58, "y": 0.64 },
+    "LEFT_KNEE":      { "x": 0.36, "y": 0.82 },
+    "RIGHT_KNEE":     { "x": 0.60, "y": 0.82 }
+  },
+  "nudgeHints": {
+    "RIGHT_SHOULDER": "Drop your right shoulder slightly",
+    "LEFT_WRIST":     "Let your left arm hang loose",
+    "NOSE":           "Turn your head a little to the right"
+  }
+}

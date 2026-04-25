@@ -1,0 +1,25 @@
+{
+  "id": "portrait_confidence_01",
+  "name": "Confident Stand",
+  "sceneTags": ["portrait", "outdoor", "urban", "formal"],
+  "camera": "rear",
+  "difficulty": "easy",
+  "landmarks": {
+    "NOSE":           { "x": 0.50, "y": 0.18 },
+    "LEFT_SHOULDER":  { "x": 0.36, "y": 0.38 },
+    "RIGHT_SHOULDER": { "x": 0.64, "y": 0.38 },
+    "LEFT_ELBOW":     { "x": 0.30, "y": 0.56 },
+    "RIGHT_ELBOW":    { "x": 0.70, "y": 0.56 },
+    "LEFT_WRIST":     { "x": 0.34, "y": 0.70 },
+    "RIGHT_WRIST":    { "x": 0.66, "y": 0.70 },
+    "LEFT_HIP":       { "x": 0.40, "y": 0.68 },
+    "RIGHT_HIP":      { "x": 0.60, "y": 0.68 },
+    "LEFT_KNEE":      { "x": 0.39, "y": 0.84 },
+    "RIGHT_KNEE":     { "x": 0.61, "y": 0.84 }
+  },
+  "nudgeHints": {
+    "LEFT_SHOULDER":  "Open up your chest a little",
+    "RIGHT_SHOULDER": "Square your shoulders to the camera",
+    "LEFT_HIP":       "Weight on your back foot"
+  }
+}
